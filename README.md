@@ -1,35 +1,27 @@
-# Machine Learning & Neural Networks from Scratch (JavaScript)
+# Sketch recognition with k-nearest neighbours
 
-This project demonstrates how **Machine Learning and Neural Networks work internally**, implemented **from scratch using JavaScript**, without relying on external ML libraries or frameworks.
+How much can a drawing’s bounding box tell us about its subject? This JavaScript classifier uses only width and height to predict one of eight labels — bicycle, car, clock, fish, guitar, house, pencil or tree.
 
-The goal of this project is to understand the **core logic behind neural networks** such as forward propagation, loss calculation, and backpropagation.
+## How a prediction works
 
----
+1. [Feature extraction](common/featureFunctions.js) measures the horizontal and vertical span of the sketch points.
+2. [The extraction script](feature_extractor.js) splits the ordered samples in half. It computes min–max scaling on the training half and applies the same bounds to the test half.
+3. [The distance helper](common/utils.js) sorts training points by Euclidean distance. [The classifier](common/classifiers/knn.js) counts votes from the 50 nearest examples and returns the winning label and its neighbours. Ties go to the closest example with a tied label.
 
-## Project Overview
+## What the two features capture
 
-- Neural Network implemented using **pure JavaScript**
-- No ML libraries like TensorFlow, Keras, or PyTorch
-- Focuses on learning **fundamental concepts**, not black-box usage
-- Suitable for beginners who want to understand ML internals
+On the bundled split of 444 training and 444 test examples, the classifier gets **159/444 correct (35.81%)** at k = 50. It identifies 38 of 56 clocks but only 4 of 55 houses. Different outlines can share nearly identical bounding boxes. One contributor ID appears in both splits, so this score does not isolate performance on unseen artists.
 
----
+## Inspect the browser demo
 
-## Features
+From the repository root, start a local server with Python 3.
 
-- Manual implementation of:
-  - Neurons and layers
-  - Forward propagation
-  - Error calculation (loss)
-  - Weight and bias updates
-- Trains on sample input data
-- Console-based output for learning clarity
+```sh
+python -m http.server 8000
+```
 
----
+Open `http://localhost:8000/web/viewer.html` to inspect the predictions and accuracy. The [viewer](web/viewer.html) reads the bundled [training](common/js_objects/training.js) and [test](common/js_objects/testing.js) arrays. Its sketch pad uses the same feature functions to locate a drawing among its neighbours. The [creator](web/creator.html) is the drawing collection interface.
 
-## Tech Stack
+## Execution limits
 
-- **JavaScript (ES6)**
-- Runs in browser console or Node.js
-- No external machine learning libraries used
-
+The repository includes feature arrays but omits the raw drawings, generated thumbnails and decision-boundary PNG. Some areas of the viewer may appear blank. The root-level Node scripts use `../common/` imports and expect a separate `../data/` hierarchy. [The evaluator](run_evaluation.js) also reads JSON splits and uses the `canvas` dependency to render the boundary. Installing dependencies alone will not make the full generation and evaluation pipeline run from a fresh clone.
